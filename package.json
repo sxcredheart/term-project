@@ -1,0 +1,13 @@
+{
+  "name": "mwomeokji",
+  "version": "1.0.0",
+  "private": true,
+  "description": "오늘 뭐 먹지? - 예산, 기분, 날씨, 인원에 맞는 메뉴 추천 웹 서비스 (MERN)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --include=dev --prefix client",
+    "build": "npm run install:all && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server"
+  }
+}
