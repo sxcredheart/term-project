@@ -31,8 +31,32 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// 무료 호스팅은 IP를 여러 서비스가 함께 써서 Open-Meteo 요청이 제한될 수 있다.
+// 서버가 날씨를 가져오지 못하면 브라우저에서 직접 요청한다.
+const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code&timezone=Asia%2FSeoul';
+
+// server/src/weather.js의 classify와 같은 기준
+function classifyWeather(temperature, code) {
+  if (code >= 51) return 'rain';
+  if (temperature >= 25) return 'hot';
+  if (temperature <= 10) return 'cold';
+  return 'mild';
+}
+
+async function weatherFromBrowser() {
+  const res = await fetch(WEATHER_URL);
+  if (!res.ok) throw new Error('날씨를 불러오지 못했습니다.');
+  const { current } = await res.json();
+  if (typeof current?.temperature_2m !== 'number') throw new Error('날씨를 불러오지 못했습니다.');
+  return {
+    city: '서울',
+    temperature: current.temperature_2m,
+    type: classifyWeather(current.temperature_2m, current.weather_code),
+  };
+}
+
 export const api = {
-  weather: () => request('/weather'),
+  weather: () => request('/weather').catch(weatherFromBrowser),
   recommend: (body) => request('/recommend', { method: 'POST', body }),
   dishes: (params) => request(`/dishes?${new URLSearchParams(params)}`),
   favorites: () => request('/favorites'),
